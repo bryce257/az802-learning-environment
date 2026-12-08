@@ -1,0 +1,7 @@
+# Local exports, logs, and OS junk
+*.log
+*.vhdx
+*.iso
+az802-progress-*.json
+.DS_Store
+Thumbs.db

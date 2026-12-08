@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZ-802 Complete Learning Environment | Windows Server &amp; Hybrid Homelab</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">AZ-802</div>
+        <div class="brand-text">
+          <div class="brand-title">Windows Server Lab</div>
+          <div class="brand-sub">Complete Learning Env</div>
+        </div>
+      </div>
+
+      <div class="countdown-card" id="countdownCard">
+        <div class="countdown-label">Target Exam: March 2027</div>
+        <div class="countdown-value" id="daysRemaining">-- days</div>
+        <div class="countdown-sub" id="examTargetDateRow">
+          <span>Target: 2027-03-15</span>
+          <button class="link-btn" id="editExamDateBtn" title="Change target exam date">Edit</button>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">&#9638;</span>
+          <span>Dashboard &amp; Roadmap</span>
+        </button>
+        <button class="nav-item" data-view="homelab">
+          <span class="nav-icon">&#9881;</span>
+          <span>Homelab Blueprint</span>
+        </button>
+        <button class="nav-item" data-view="labs">
+          <span class="nav-icon">&#9654;</span>
+          <span>Guided Labs</span>
+          <span class="nav-pill" id="navLabsCount">0/25</span>
+        </button>
+        <button class="nav-item" data-view="quiz">
+          <span class="nav-icon">&#9733;</span>
+          <span>Practice Exam &amp; Quiz</span>
+          <span class="nav-pill" id="navQuizCount">56 Qs</span>
+        </button>
+        <button class="nav-item" data-view="diagrams">
+          <span class="nav-icon">&#9670;</span>
+          <span>Architecture Maps</span>
+        </button>
+        <button class="nav-item" data-view="cheatsheet">
+          <span class="nav-icon">&#9000;</span>
+          <span>Commands &amp; Runbooks</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="progress-mini">
+          <div class="progress-mini-row">
+            <span>Overall Readiness</span>
+            <strong id="sidebarReadiness">0%</strong>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="sidebarReadinessFill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button class="btn-ghost btn-sm" id="themeToggleBtn" title="Toggle Dark/Light Theme">Theme</button>
+          <button class="btn-ghost btn-sm" id="exportProgressBtn" title="Export progress JSON">Export</button>
+          <button class="btn-ghost btn-sm" id="importProgressBtn" title="Import progress JSON">Import</button>
+          <input type="file" id="importFileInput" accept="application/json" style="display:none" />
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">&#9776;</button>
+          <h1 class="page-title" id="pageTitle">Dashboard &amp; 13-Week Roadmap</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="global-search">
+            <input type="search" id="globalSearchInput" placeholder="Search labs, commands, exam topics..." />
+          </div>
+          <span class="host-chip" title="Tailored to your local Windows 11 Pro Hyper-V machine">
+            Hyper-V Ready &middot; 32 GB RAM &middot; D:\ 930 GB
+          </span>
+        </div>
+      </header>
+
+      <!-- Global Search Results Dropdown -->
+      <div class="search-results-panel hidden" id="searchResultsPanel"></div>
+
+      <!-- Dynamic View Container -->
+      <div class="view-container" id="viewContainer">
+        <!-- Rendered by assets/app.js -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Modal for Exam Date / Details -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script src="assets/data-curriculum.js"></script>
+  <script src="assets/data-labs.js"></script>
+  <script src="assets/data-questions.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
