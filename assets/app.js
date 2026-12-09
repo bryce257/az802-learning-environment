@@ -10,6 +10,7 @@
     labDomainFilter: "ALL",
     completedLabs: [],
     completedLabSteps: {},
+    labQuizAnswers: {}, // { "LAB-01:0": chosenIndex }
     completedWeeks: [],
     quizHistory: {}, // { qId: { selected, correct } }
     examBestScore: null,
@@ -378,6 +379,9 @@ cd .\\az802-learning-environment\\homelab
       const done = state.completedLabs.includes(lab.id);
       const isSel = lab.id === selected.id;
       const dom = domainById(lab.domain);
+      const g = DATA.labGuides?.[lab.id];
+      const qTotal = g?.quiz?.length || 0;
+      const qCorrect = g?.quiz ? g.quiz.filter((item, idx) => state.labQuizAnswers[`${lab.id}:${idx}`] === item.answer).length : 0;
       return `
         <div class="lab-list-item ${isSel ? "selected" : ""} ${done ? "completed" : ""}" data-select-lab="${lab.id}">
           <div class="flex justify-between items-center gap-8">
@@ -388,6 +392,7 @@ cd .\\az802-learning-environment\\homelab
           <div class="flex flex-wrap gap-8 mt-12">
             <span class="badge badge-neutral">${escapeHtml(lab.difficulty)}</span>
             <span class="badge ${lab.cost.includes("$0") ? "badge-success" : "badge-warning"}">${escapeHtml(lab.cost)}</span>
+            ${qTotal ? `<span class="badge ${qCorrect === qTotal ? "badge-success" : "badge-purple"}">Check ${qCorrect}/${qTotal}</span>` : ""}
           </div>
         </div>
       `;
@@ -396,6 +401,86 @@ cd .\\az802-learning-environment\\homelab
     const selDone = state.completedLabs.includes(selected.id);
     const dom = domainById(selected.domain);
     const doneSteps = state.completedLabSteps[selected.id] || [];
+    const guide = DATA.labGuides?.[selected.id];
+
+    const explanationHtml = guide ? `
+      <hr class="lab-section-divider" />
+      <div class="flex justify-between items-center flex-wrap gap-8">
+        <h3 style="margin:0;font-size:17px;">Why &amp; How It Works &mdash; Concept &amp; Command Breakdown</h3>
+        <span class="badge badge-accent">Cross-Check Your Understanding</span>
+      </div>
+      <div class="lab-explain-box">
+        <p style="margin:0 0 12px;font-size:14px;">${escapeHtml(guide.summary)}</p>
+        <div class="text-sm" style="font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Command-by-Command Breakdown</div>
+        <div class="cmd-breakdown-list">
+          ${guide.commandBreakdown.map(item => `
+            <div class="cmd-breakdown-item">
+              <div class="cmd-breakdown-cmd">${escapeHtml(item.cmd)}</div>
+              <div class="cmd-breakdown-why">${escapeHtml(item.why)}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="interview-box">
+          <strong>Interview &amp; AZ-802 Exam Angle:</strong> ${escapeHtml(guide.interviewAngle)}
+        </div>
+      </div>
+    ` : "";
+
+    let labQuizHtml = "";
+    if (guide?.quiz?.length) {
+      const qTotal = guide.quiz.length;
+      const qAnswered = guide.quiz.filter((_, idx) => state.labQuizAnswers[`${selected.id}:${idx}`] !== undefined).length;
+      const qCorrect = guide.quiz.filter((item, idx) => state.labQuizAnswers[`${selected.id}:${idx}`] === item.answer).length;
+      labQuizHtml = `
+        <hr class="lab-section-divider" />
+        <div class="flex justify-between items-center flex-wrap gap-8">
+          <div>
+            <h3 style="margin:0;font-size:17px;">Lab Knowledge Check Quiz (${qTotal} Questions)</h3>
+            <div class="text-sm text-muted">Test your understanding right after completing ${selected.id}.</div>
+          </div>
+          <div class="flex items-center gap-8">
+            <span class="badge ${qCorrect === qTotal ? "badge-success" : "badge-purple"}">Score: ${qCorrect} / ${qTotal}</span>
+            ${qAnswered > 0 ? `<button class="btn-ghost btn-sm" data-reset-lab-quiz="${selected.id}">Retry Quiz</button>` : ""}
+          </div>
+        </div>
+        <div class="lab-quiz-card">
+          ${guide.quiz.map((item, qIdx) => {
+            const key = `${selected.id}:${qIdx}`;
+            const chosen = state.labQuizAnswers[key];
+            const hasAnswered = chosen !== undefined;
+            return `
+              <div class="lab-quiz-q">
+                <div style="font-weight:600;font-size:14.5px;margin-bottom:10px;">Q${qIdx + 1}. ${escapeHtml(item.q)}</div>
+                <div>
+                  ${item.options.map((opt, optIdx) => {
+                    let cls = "quiz-option";
+                    if (hasAnswered) {
+                      if (optIdx === item.answer) cls += " correct";
+                      else if (optIdx === chosen) cls += " wrong";
+                    }
+                    const letter = String.fromCharCode(65 + optIdx);
+                    return `
+                      <button class="${cls}" data-lab-quiz="${selected.id}:${qIdx}:${optIdx}" ${hasAnswered ? "disabled" : ""}>
+                        <strong style="min-width:22px;">${letter}.</strong>
+                        <span>${escapeHtml(opt)}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+                ${hasAnswered ? `
+                  <div class="explanation-box">
+                    <strong style="color:${chosen === item.answer ? "var(--success)" : "var(--danger)"}">
+                      ${chosen === item.answer ? "Correct!" : "Not quite — here is why:"}
+                    </strong>
+                    <div class="mt-12">${escapeHtml(item.explain)}</div>
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
 
     const detailHtml = `
       <div class="lab-detail">
@@ -447,6 +532,9 @@ cd .\\az802-learning-environment\\homelab
         <div class="callout callout-warn mt-16">
           <strong>Checkpoint &amp; Exam Tip:</strong> ${escapeHtml(selected.resetTip)}
         </div>
+
+        ${explanationHtml}
+        ${labQuizHtml}
       </div>
     `;
 
@@ -1020,6 +1108,29 @@ cd .\\az802-learning-environment\\homelab
       renderView();
       return;
     }
+    if (btn.dataset.labQuiz) {
+      const [labId, qIdxStr, optIdxStr] = btn.dataset.labQuiz.split(":");
+      const optIdx = parseInt(optIdxStr, 10);
+      state.labQuizAnswers[`${labId}:${qIdxStr}`] = optIdx;
+      saveState();
+      // Preserve scroll position when answering inline lab quiz!
+      const scrollY = window.scrollY;
+      renderView();
+      window.scrollTo({ top: scrollY, behavior: "instant" });
+      return;
+    }
+    if (btn.dataset.resetLabQuiz) {
+      const labId = btn.dataset.resetLabQuiz;
+      Object.keys(state.labQuizAnswers).forEach(k => {
+        if (k.startsWith(`${labId}:`)) delete state.labQuizAnswers[k];
+      });
+      saveState();
+      const scrollY = window.scrollY;
+      renderView();
+      window.scrollTo({ top: scrollY, behavior: "instant" });
+      showToast(`Reset ${labId} knowledge check`);
+      return;
+    }
     if (btn.dataset.ramProfile) {
       state.selectedRamProfile = btn.dataset.ramProfile;
       saveState();
@@ -1107,7 +1218,9 @@ cd .\\az802-learning-environment\\homelab
       }
       state.completedLabSteps[labId] = cur;
       saveState();
+      const scrollY = window.scrollY;
       renderView();
+      window.scrollTo({ top: scrollY, behavior: "instant" });
     }
   });
 
