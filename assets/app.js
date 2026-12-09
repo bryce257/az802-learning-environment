@@ -556,7 +556,12 @@ cd .\\az802-learning-environment\\homelab
         <h3 class="mt-16" style="font-size:15px;">Command-First Execution Script</h3>
         ${codeBlockHtml(selected.commands, "PowerShell / CLI Commands")}
 
-        <h3 class="mt-16" style="font-size:15px;">Offline Validation &amp; Verification</h3>
+        <h3 class="mt-16" style="font-size:15px;">Automated Pass/Fail Lab Grader (Run on Windows 11 Host)</h3>
+        ${codeBlockHtml(`# Run in Administrator PowerShell on your Windows 11 Host (uses Hyper-V PowerShell Direct)
+cd .\\homelab
+.\\Verify-Lab.ps1 -Lab ${selected.id}`, "Automated Grader (Host Admin PowerShell)")}
+
+        <h3 class="mt-16" style="font-size:15px;">Manual Verification Commands (Inside VM)</h3>
         ${codeBlockHtml(selected.verify, "Verification Check")}
 
         <div class="callout callout-warn mt-16">

@@ -21,6 +21,7 @@ Inspired by the structure and command-first philosophy of [AZ-104 Complete Learn
    - `03-Deploy-LabVMs.ps1` — Provisions 5 Gen2 VMs (`DC01`, `DC02`, `FS01`, `HV01`, `MGMT01`) on `D:\AZ802-Lab` using Differencing Disks, vTPM, Nested Virtualization, and Storage Spaces disks
    - `04-Manage-Checkpoints.ps1` — Start/stop VMs by RAM-saving profile (`AD`, `Net`, `Storage`, `HyperV`, `Hybrid`, `Full`) and snapshot/revert checkpoints
    - `05-Validate-Lab.ps1` — Automated multi-domain health & completion validator
+   - `Verify-Lab.ps1` — Per-lab PASS/FAIL automated grader (`.\Verify-Lab.ps1 -Lab LAB-01` .. `LAB-24`) using Hyper-V PowerShell Direct
    - `06-AzureHybrid-Cleanup.ps1` — Cost-safety teardown for Azure hybrid labs
 
 ## Quick Start
