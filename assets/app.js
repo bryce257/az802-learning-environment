@@ -402,6 +402,36 @@ cd .\\az802-learning-environment\\homelab
     const dom = domainById(selected.domain);
     const doneSteps = state.completedLabSteps[selected.id] || [];
     const guide = DATA.labGuides?.[selected.id];
+    const refs = DATA.labRefs?.[selected.id] || [];
+
+    const refsHtml = refs.length ? `
+      <hr class="lab-section-divider" />
+      <div class="flex justify-between items-center flex-wrap gap-8">
+        <div>
+          <h3 style="margin:0;font-size:17px;">Official Microsoft Learn References &amp; Further Reading</h3>
+          <div class="text-sm text-muted">Deep-dive documentation — the same Microsoft Learn pages available during the open-book AZ-802 exam.</div>
+        </div>
+        <span class="badge badge-neutral">${refs.length} Resources</span>
+      </div>
+      <div class="ref-links-grid">
+        ${refs.map(r => {
+          let host = "learn.microsoft.com";
+          try { host = new URL(r.url).hostname; } catch {}
+          const badgeCls = r.type === "PowerShell Ref" || r.type === "CLI Ref" ? "badge-purple"
+            : r.type === "Exam Guide" ? "badge-warning"
+            : r.type === "Download" ? "badge-success" : "badge-accent";
+          return `
+            <a class="ref-link-card" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="ref-link-title">${escapeHtml(r.title)}</div>
+                <div class="ref-link-host">${escapeHtml(host)} &nearr;</div>
+              </div>
+              <span class="badge ${badgeCls}">${escapeHtml(r.type)}</span>
+            </a>
+          `;
+        }).join("")}
+      </div>
+    ` : "";
 
     const explanationHtml = guide ? `
       <hr class="lab-section-divider" />
@@ -534,6 +564,7 @@ cd .\\az802-learning-environment\\homelab
         </div>
 
         ${explanationHtml}
+        ${refsHtml}
         ${labQuizHtml}
       </div>
     `;
